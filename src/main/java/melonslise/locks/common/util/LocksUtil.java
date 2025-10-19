@@ -1,5 +1,7 @@
 package melonslise.locks.common.util;
 
+import com.fizzware.dramaticdoors.fabric.blocks.TallDoorBlock;
+import com.fizzware.dramaticdoors.fabric.state.properties.TripleBlockPart;
 import melonslise.locks.Locks;
 import melonslise.locks.common.config.LocksConfig;
 import melonslise.locks.common.init.LocksComponents;
@@ -146,7 +148,7 @@ public final class LocksUtil {
     public static boolean lockedAndRelated(Level world, BlockPos pos) {
         BlockPos above = pos.above();
         Block aboveBlock = world.getBlockState(above).getBlock();
-        boolean checkAbove = LocksUtil.locked(world, above) && aboveBlock instanceof DoorBlock;
+        boolean checkAbove = LocksUtil.locked(world, above) && (aboveBlock instanceof DoorBlock || aboveBlock instanceof TallDoorBlock);
         return locked(world, pos) || checkAbove;
     }
 
@@ -185,6 +187,23 @@ public final class LocksUtil {
                     BlockPos pos2 = pos1.relative(state.getValue(DOOR_HINGE) == LEFT ? dir.getClockWise() : dir.getCounterClockWise());
                     if (levelAccessor.getBlockState(pos2).is(state.getBlock())) {
                         if (state.getValue(DOOR_HINGE) == LEFT) {
+                            return null;
+                        }
+                        pos1 = pos2;
+                    }
+                }
+                dir = dir.getOpposite();
+            }
+        }
+        if (state.hasProperty(TallDoorBlock.THIRD)) {
+            if (state.getValue(TallDoorBlock.THIRD) == TripleBlockPart.LOWER) return null;
+            if (state.getValue(TallDoorBlock.THIRD) == TripleBlockPart.UPPER) pos1 = blockPos.below().below();
+            else pos1 = blockPos.below();
+            if (state.hasProperty(TallDoorBlock.HINGE)) {
+                if (state.hasProperty(TallDoorBlock.HINGE) && state.hasProperty(TallDoorBlock.FACING)) {
+                    BlockPos pos2 = pos1.relative(state.getValue(TallDoorBlock.HINGE) == LEFT ? dir.getClockWise() : dir.getCounterClockWise());
+                    if (levelAccessor.getBlockState(pos2).is(state.getBlock())) {
+                        if (state.getValue(TallDoorBlock.HINGE) == LEFT) {
                             return null;
                         }
                         pos1 = pos2;

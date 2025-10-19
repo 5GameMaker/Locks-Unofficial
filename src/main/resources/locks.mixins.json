@@ -20,6 +20,7 @@
     "ServerWorldMixin",
     "WorldMixin",
     "AnvilMenuMixin",
+    "TallDoorMixin",
     "accessor.LootPoolAccessor",
     "accessor.LootTableAccessor",
     "addlock.StructurePieceMixin",

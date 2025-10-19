@@ -38,6 +38,10 @@ public class LockingItem extends Item
 		CompoundTag nbt = stack.getOrCreateTag();
 		if(!nbt.contains(KEY_ID))
 			nbt.putInt(KEY_ID, ThreadLocalRandom.current().nextInt());
+        if (stack.getItem() instanceof LockItem) {
+            if(!nbt.contains(LockItem.KEY_OPEN))
+                nbt.putByte(LockItem.KEY_OPEN, (byte) 1);
+        }
 		return nbt.getInt(KEY_ID);
 	}
 

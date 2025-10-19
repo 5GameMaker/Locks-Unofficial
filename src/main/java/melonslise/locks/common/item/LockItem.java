@@ -1,5 +1,6 @@
 package melonslise.locks.common.item;
 
+import com.fizzware.dramaticdoors.fabric.blocks.TallDoorBlock;
 import melonslise.locks.Locks;
 import melonslise.locks.common.components.interfaces.ILockableHandler;
 import melonslise.locks.common.components.interfaces.ISelection;
@@ -68,6 +69,8 @@ public class LockItem extends LockingItem
 		CompoundTag nbt = stack.getOrCreateTag();
 		if(!nbt.contains(KEY_LENGTH))
 			nbt.putByte(KEY_LENGTH, (byte) ((LockItem) stack.getItem()).length);
+        if(!nbt.contains(KEY_OPEN))
+            nbt.putByte(KEY_OPEN, (byte) 1);
 		return nbt.getByte(KEY_LENGTH);
 	}
 
@@ -140,6 +143,28 @@ public class LockItem extends LockingItem
 					pos1 = pos2;
 			}
 		}
+        else if(state.hasProperty(TallDoorBlock.THIRD))
+        {
+            switch (state.getValue(TallDoorBlock.THIRD)) {
+                case MIDDLE:
+                    pos1 = pos.below();
+                    pos = pos.above();
+                    break;
+                case LOWER:
+                    pos1 = pos.above().above();
+                    break;
+                case UPPER:
+                    pos1 = pos.below().below();
+                    break;
+            }
+            if(state.hasProperty(TallDoorBlock.HINGE) && state.hasProperty(TallDoorBlock.FACING))
+            {
+                Direction dir = state.getValue(TallDoorBlock.FACING);
+                BlockPos pos2 = pos1.relative(state.getValue(TallDoorBlock.HINGE) == DoorHingeSide.LEFT ? dir.getClockWise() : dir.getCounterClockWise());
+                if(world.getBlockState(pos2).is(state.getBlock()))
+                    pos1 = pos2;
+            }
+        }
 		ItemStack stack = ctx.getItemInHand();
 		ItemStack lockStack = stack.copy();
 		lockStack.setCount(1);
